@@ -1,0 +1,122 @@
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+
+public class MovieTheaterApp extends JFrame {
+
+
+   private JTextField titleField, timeField, seatField;
+   private JTable movieTable;
+   private DefaultTableModel tableModel;
+
+
+   public MovieTheaterApp() {
+       // 1. Setup Window Settings
+       setTitle("CineManager Pro - Movie Theater Management");
+       setSize(700, 500);
+       setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+       setLocationRelativeTo(null);
+       setLayout(new BorderLayout(10, 10));
+
+
+       // 2. Create the Input Panel (Top)
+       JPanel inputPanel = new JPanel(new GridLayout(2, 4, 10, 10));
+       inputPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+
+       titleField = new JTextField();
+       timeField = new JTextField();
+       seatField = new JTextField();
+       JButton addButton = new JButton("Add Movie");
+
+
+       // Styling the button
+       addButton.setBackground(new Color(46, 204, 113));
+       addButton.setForeground(Color.WHITE);
+       addButton.setFocusPainted(false);
+
+
+       inputPanel.add(new JLabel("Movie Title:"));
+       inputPanel.add(new JLabel("Show Time:"));
+       inputPanel.add(new JLabel("Seats Available:"));
+       inputPanel.add(new JLabel("")); // Spacer
+
+
+       inputPanel.add(titleField);
+       inputPanel.add(timeField);
+       inputPanel.add(seatField);
+       inputPanel.add(addButton);
+
+
+       // 3. Create the Table (Center)
+       String[] columns = {"Movie Title", "Show Time", "Seats Available"};
+       tableModel = new DefaultTableModel(columns, 0);
+       movieTable = new JTable(tableModel);
+       movieTable.setRowHeight(25);
+       movieTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
+
+
+       JScrollPane scrollPane = new JScrollPane(movieTable);
+       scrollPane.setBorder(BorderFactory.createTitledBorder("Current Schedule"));
+
+
+       // 4. Button Logic
+       addButton.addActionListener(new ActionListener() {
+           @Override
+           public void actionPerformed(ActionEvent e) {
+               addMovieToTable();
+           }
+       });
+
+
+       // 5. Add components to Frame
+       add(inputPanel, BorderLayout.NORTH);
+       add(scrollPane, BorderLayout.CENTER);
+   }
+
+
+   private void addMovieToTable() {
+       String title = titleField.getText();
+       String time = timeField.getText();
+       String seats = seatField.getText();
+
+
+       // Basic Validation
+       if (title.isEmpty() || time.isEmpty() || seats.isEmpty()) {
+           JOptionPane.showMessageDialog(this, "Please fill in all fields", "Input Error", JOptionPane.ERROR_MESSAGE);
+           return;
+       }
+
+
+       try {
+           Integer.parseInt(seats); // Ensure seats is a number
+           tableModel.addRow(new Object[]{title, time, seats});
+
+
+           // Clear fields for next entry
+           titleField.setText("");
+           timeField.setText("");
+           seatField.setText("");
+       } catch (NumberFormatException e) {
+           JOptionPane.showMessageDialog(this, "Seats must be a valid number", "Format Error", JOptionPane.ERROR_MESSAGE);
+       }
+   }
+
+
+   public static void main(String[] args) {
+       // Set Look and Feel to System Default for a better layout
+       try {
+           UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+       } catch (Exception ignored) {}
+
+
+       SwingUtilities.invokeLater(() -> {
+           new MovieTheaterApp().setVisible(true);
+       });
+   }
+}
+
+
